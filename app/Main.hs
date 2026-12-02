@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE NoImplicitPrelude #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TemplateHaskell #-}
@@ -129,9 +130,12 @@ runBHoogle dbPath = do
 
   -- And run brick
   let vtyBuilder = Graphics.Vty.CrossPlatform.mkVty Graphics.Vty.Config.defaultConfig
+#if MIN_VERSION_brick(3,1,0)
+  void $ B.customMain (Just vtyBuilder) (Just chan) app st
+#else
   initialVty <- vtyBuilder
-
   void $ B.customMain initialVty vtyBuilder (Just chan) app st
+#endif
 
   where
     -- | Get the local time
